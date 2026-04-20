@@ -1,0 +1,727 @@
+
+<style>
+:root {
+  --brand: #FF6B2B;
+  --brand-dark: #e05520;
+  --brand-light: #fff4ef;
+  --green: #16a34a;
+  --green-light: #f0fdf4;
+  --purple: #7c3aed;
+  --purple-light: #f5f3ff;
+  --gold: #d97706;
+  --gold-light: #fffbeb;
+  --fs: var(--font-sans);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+#app { font-family: var(--font-sans); font-size: 14px; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* Nav */
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); position: sticky; top: 0; z-index: 100; }
+.nav-logo { font-size: 18px; font-weight: 500; color: var(--brand); cursor: pointer; }
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab { padding: 6px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer; font-size: 12px; color: var(--color-text-secondary); font-family: var(--font-sans); transition: all 0.15s; }
+.nav-tab:hover { background: var(--color-background-secondary); }
+.nav-tab.active { background: var(--brand); color: white; border-color: var(--brand); }
+.nav-cart { position: relative; cursor: pointer; padding: 6px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: transparent; font-size: 13px; color: var(--color-text-primary); font-family: var(--font-sans); }
+.cart-badge { position: absolute; top: -4px; right: -4px; background: var(--brand); color: white; font-size: 10px; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 500; }
+
+/* Home Hero */
+.hero { background: var(--brand); color: white; padding: 24px 16px; }
+.hero h1 { font-size: 22px; font-weight: 500; margin-bottom: 6px; }
+.hero p { font-size: 13px; opacity: 0.85; margin-bottom: 16px; }
+.hero-cta { background: white; color: var(--brand); padding: 8px 20px; border-radius: var(--border-radius-md); border: none; cursor: pointer; font-size: 13px; font-weight: 500; font-family: var(--font-sans); }
+
+/* Reward banner */
+.reward-banner { margin: 12px 16px; background: var(--brand-light); border: 1px solid var(--brand); border-radius: var(--border-radius-lg); padding: 12px 14px; }
+.reward-banner-title { font-size: 13px; font-weight: 500; color: var(--brand-dark); margin-bottom: 8px; }
+.reward-tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tier-card { background: white; border-radius: var(--border-radius-md); padding: 10px 8px; text-align: center; border: 0.5px solid var(--color-border-tertiary); }
+.tier-label { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.tier-amount { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.tier-perk { font-size: 10px; color: var(--green); margin-top: 3px; }
+
+/* Categories */
+.section { padding: 16px; }
+.section-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; }
+.categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.cat-chip { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); cursor: pointer; font-size: 12px; color: var(--color-text-secondary); transition: all 0.15s; font-family: var(--font-sans); }
+.cat-chip:hover, .cat-chip.active { background: var(--brand); color: white; border-color: var(--brand); }
+
+/* Product grid */
+.product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.product-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+.product-card:hover { border-color: var(--brand); }
+.product-img { width: 100%; height: 100px; object-fit: cover; background: var(--color-background-secondary); display: flex; align-items: center; justify-content: center; font-size: 32px; }
+.product-info { padding: 10px; }
+.product-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; line-height: 1.3; }
+.product-price-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.product-price { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.product-mrp { font-size: 11px; color: var(--color-text-secondary); text-decoration: line-through; }
+.product-discount { font-size: 10px; color: var(--green); background: var(--green-light); padding: 1px 5px; border-radius: 3px; }
+.add-btn { width: 100%; padding: 6px; background: var(--brand); color: white; border: none; border-radius: var(--border-radius-md); cursor: pointer; font-size: 12px; font-weight: 500; font-family: var(--font-sans); transition: background 0.15s; }
+.add-btn:hover { background: var(--brand-dark); }
+.add-btn.added { background: var(--green); }
+
+/* Cart screen */
+.cart-empty { text-align: center; padding: 40px 20px; color: var(--color-text-secondary); font-size: 14px; }
+.cart-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.cart-item-emoji { font-size: 28px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--color-background-secondary); border-radius: var(--border-radius-md); flex-shrink: 0; }
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+.cart-item-price { font-size: 12px; color: var(--color-text-secondary); }
+.qty-ctrl { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.qty-btn { width: 24px; height: 24px; border-radius: 50%; border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; color: var(--color-text-primary); font-family: var(--font-sans); }
+.qty-btn:hover { border-color: var(--brand); color: var(--brand); }
+.qty-num { font-size: 13px; font-weight: 500; min-width: 16px; text-align: center; }
+
+/* Cart summary */
+.cart-summary { margin: 12px 16px; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 14px; }
+.summary-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 13px; color: var(--color-text-secondary); }
+.summary-row.total { font-size: 15px; font-weight: 500; color: var(--color-text-primary); border-top: 0.5px solid var(--color-border-tertiary); margin-top: 8px; padding-top: 10px; }
+.summary-row.free { color: var(--green); }
+.cashback-alert { margin: 0 16px 12px; background: var(--green-light); border: 1px solid var(--green); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 12px; color: var(--green); }
+.gift-alert { margin: 0 16px 12px; background: var(--gold-light); border: 1px solid var(--gold); border-radius: var(--border-radius-md); padding: 10px 12px; font-size: 12px; color: var(--gold); }
+.next-tier-bar { margin: 0 16px 12px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--color-text-secondary); margin-bottom: 5px; }
+.progress-track { height: 6px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--brand); border-radius: 3px; transition: width 0.4s ease; }
+.checkout-btn { display: block; width: calc(100% - 32px); margin: 0 16px 20px; padding: 12px; background: var(--brand); color: white; border: none; border-radius: var(--border-radius-md); cursor: pointer; font-size: 14px; font-weight: 500; font-family: var(--font-sans); text-align: center; }
+.checkout-btn:hover { background: var(--brand-dark); }
+.checkout-btn:disabled { background: var(--color-background-secondary); color: var(--color-text-secondary); cursor: not-allowed; }
+
+/* Promo input */
+.promo-row { display: flex; gap: 8px; margin: 0 16px 12px; }
+.promo-input { flex: 1; padding: 8px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 13px; font-family: var(--font-sans); background: var(--color-background-primary); color: var(--color-text-primary); }
+.promo-btn { padding: 8px 14px; background: transparent; border: 0.5px solid var(--brand); color: var(--brand); border-radius: var(--border-radius-md); cursor: pointer; font-size: 12px; font-family: var(--font-sans); }
+
+/* Admin screen */
+.admin-header { background: #1e1b4b; color: white; padding: 12px 16px; }
+.admin-header h2 { font-size: 16px; font-weight: 500; }
+.admin-header p { font-size: 11px; opacity: 0.6; margin-top: 2px; }
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px 16px; }
+.stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; }
+.stat-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.stat-value { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.stat-sub { font-size: 10px; color: var(--green); margin-top: 2px; }
+
+/* Settings panel */
+.settings-section { margin: 0 16px 16px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+.settings-header { padding: 10px 14px; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); gap: 12px; }
+.setting-row:last-child { border-bottom: none; }
+.setting-info { flex: 1; }
+.setting-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+.setting-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.setting-input { width: 90px; padding: 5px 8px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 12px; font-family: var(--font-sans); background: var(--color-background-primary); color: var(--color-text-primary); text-align: right; }
+.toggle-switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; cursor: pointer; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-track { position: absolute; inset: 0; background: var(--color-background-secondary); border-radius: 10px; border: 0.5px solid var(--color-border-secondary); transition: background 0.2s; }
+.toggle-switch input:checked + .toggle-track { background: var(--brand); border-color: var(--brand); }
+.toggle-thumb { position: absolute; width: 14px; height: 14px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: left 0.2s; }
+.toggle-switch input:checked ~ .toggle-thumb { left: 19px; }
+.save-settings-btn { display: block; width: calc(100% - 32px); margin: 0 16px 20px; padding: 10px; background: #1e1b4b; color: white; border: none; border-radius: var(--border-radius-md); cursor: pointer; font-size: 13px; font-weight: 500; font-family: var(--font-sans); }
+
+/* Orders */
+.order-card { margin: 0 16px 10px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px; }
+.order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.order-id { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.order-status { font-size: 11px; padding: 2px 8px; border-radius: 12px; }
+.status-delivered { background: var(--green-light); color: var(--green); }
+.status-processing { background: #eff6ff; color: #1d4ed8; }
+.status-placed { background: var(--brand-light); color: var(--brand-dark); }
+.order-items { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px; }
+.order-footer { display: flex; justify-content: space-between; align-items: center; }
+.order-total { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+.order-cashback { font-size: 11px; color: var(--green); background: var(--green-light); padding: 2px 8px; border-radius: 12px; }
+
+/* Toast */
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e1b4b; color: white; padding: 10px 20px; border-radius: var(--border-radius-lg); font-size: 13px; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.3s; max-width: 90%; text-align: center; }
+.toast.show { opacity: 1; }
+</style>
+
+<h2 class="sr-only">QuickCart — Interactive E-Commerce Platform Demo with Cashback Rewards</h2>
+
+<div id="app">
+  <!-- NAV -->
+  <div class="nav">
+    <div class="nav-logo" onclick="goScreen('home')">QuickCart</div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="goScreen('home')">Shop</button>
+      <button class="nav-tab" onclick="goScreen('orders')">Orders</button>
+      <button class="nav-tab" onclick="goScreen('admin')">Admin</button>
+    </div>
+    <button class="nav-cart" onclick="goScreen('cart')">
+      🛒
+      <span class="cart-badge" id="cart-count">0</span>
+    </button>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="screen-home">
+    <div class="hero">
+      <div style="font-size:11px;background:rgba(255,255,255,0.2);display:inline-block;padding:3px 10px;border-radius:12px;margin-bottom:10px;">
+        ✨ Orders ₹<span id="hero-min">100</span>+ get cashback!
+      </div>
+      <h1>Fresh Groceries<br>& Daily Essentials</h1>
+      <p>Order now. Earn cashback. Every single time.</p>
+      <button class="hero-cta" onclick="goScreen('cart')">View Cart</button>
+    </div>
+
+    <div style="padding: 12px 16px 0;">
+      <div class="reward-tiers">
+        <div class="tier-card">
+          <div class="tier-label">Base</div>
+          <div class="tier-amount">₹<span id="t1-amount">100</span>+</div>
+          <div class="tier-perk" id="t1-perk">5% cashback</div>
+          <div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px;">Free delivery</div>
+        </div>
+        <div class="tier-card" style="border-color:var(--brand);">
+          <div class="tier-label">Premium</div>
+          <div class="tier-amount">₹<span id="t2-amount">500</span>+</div>
+          <div class="tier-perk" id="t2-perk">10% cashback</div>
+          <div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px;">Free delivery</div>
+        </div>
+        <div class="tier-card" style="border-color:var(--gold);">
+          <div class="tier-label">Elite</div>
+          <div class="tier-amount">₹<span id="t3-amount">1000</span>+</div>
+          <div class="tier-perk" style="color:var(--gold);">10% + Gift 🎁</div>
+          <div style="font-size:10px;color:var(--color-text-secondary);margin-top:2px;">Free delivery</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Categories</div>
+      <div class="categories" id="cat-list"></div>
+    </div>
+
+    <div class="section" style="padding-top:0;">
+      <div class="section-title">Products <span style="font-size:12px;font-weight:400;color:var(--color-text-secondary);" id="products-count"></span></div>
+      <div class="product-grid" id="product-grid"></div>
+    </div>
+  </div>
+
+  <!-- CART SCREEN -->
+  <div class="screen" id="screen-cart">
+    <div style="padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);">
+      <div style="font-size:16px;font-weight:500;">Your Cart</div>
+    </div>
+    <div id="cart-empty" class="cart-empty">
+      <div style="font-size:36px;margin-bottom:12px;">🛒</div>
+      <div>Your cart is empty</div>
+      <button onclick="goScreen('home')" style="margin-top:12px;padding:8px 20px;background:var(--brand);color:white;border:none;border-radius:var(--border-radius-md);cursor:pointer;font-family:var(--font-sans);">Start Shopping</button>
+    </div>
+    <div id="cart-items"></div>
+    <div id="cart-details" style="display:none;">
+      <div class="promo-row">
+        <input class="promo-input" id="promo-input" placeholder="Promo code (SAVE10, FLAT50)" />
+        <button class="promo-btn" onclick="applyPromo()">Apply</button>
+      </div>
+      <div id="next-tier-section" class="next-tier-bar" style="display:none;">
+        <div class="progress-label">
+          <span id="progress-label-text"></span>
+          <span id="progress-pct"></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div id="cashback-alert" class="cashback-alert" style="display:none;"></div>
+      <div id="gift-alert" class="gift-alert" style="display:none;"></div>
+      <div class="cart-summary">
+        <div class="summary-row"><span>Subtotal</span><span id="sum-subtotal">₹0</span></div>
+        <div class="summary-row" id="sum-delivery-row"><span>Delivery</span><span id="sum-delivery">₹40</span></div>
+        <div class="summary-row free" id="sum-cashback-row" style="display:none;"><span>Cashback (to wallet)</span><span id="sum-cashback"></span></div>
+        <div class="summary-row" id="sum-promo-row" style="display:none;"><span>Promo discount</span><span id="sum-promo" style="color:var(--green)"></span></div>
+        <div class="summary-row total"><span>Total</span><span id="sum-total">₹0</span></div>
+      </div>
+      <button class="checkout-btn" onclick="placeOrder()">Place Order →</button>
+    </div>
+  </div>
+
+  <!-- ORDERS SCREEN -->
+  <div class="screen" id="screen-orders">
+    <div style="padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);">
+      <div style="font-size:16px;font-weight:500;">My Orders</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;">Wallet: <span style="color:var(--green);font-weight:500;" id="wallet-display">₹0</span></div>
+    </div>
+    <div style="padding-top:12px;" id="orders-list"></div>
+  </div>
+
+  <!-- ADMIN SCREEN -->
+  <div class="screen" id="screen-admin">
+    <div class="admin-header">
+      <h2>Admin Control Panel</h2>
+      <p>Configure rewards, delivery & platform settings</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value" id="admin-orders">0</div>
+        <div class="stat-sub" id="admin-orders-rev"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cashback Issued</div>
+        <div class="stat-value" id="admin-cashback">₹0</div>
+        <div class="stat-sub">wallet credits</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Revenue</div>
+        <div class="stat-value" id="admin-revenue">₹0</div>
+        <div class="stat-sub">all time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Users</div>
+        <div class="stat-value" id="admin-users">1</div>
+        <div class="stat-sub">registered</div>
+      </div>
+    </div>
+
+    <div style="padding: 0 16px 12px; font-size: 14px; font-weight: 500;">Reward Settings</div>
+
+    <div class="settings-section">
+      <div class="settings-header">Cashback Rules</div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-name">Min order amount (₹)</div>
+          <div class="setting-desc">Threshold to unlock cashback & free delivery</div>
+        </div>
+        <input class="setting-input" type="number" id="s-min-order" value="100" min="0" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-name">Base cashback (%)</div>
+          <div class="setting-desc">Applies to orders above minimum amount</div>
+        </div>
+        <input class="setting-input" type="number" id="s-base-cb" value="5" min="0" max="100" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-name">Premium tier threshold (₹)</div>
+          <div class="setting-desc">Order amount for higher cashback tier</div>
+        </div>
+        <input class="setting-input" type="number" id="s-premium-threshold" value="500" min="0" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-name">Premium cashback (%)</div>
+          <div class="setting-desc">Cashback for premium tier orders</div>
+        </div>
+        <input class="setting-input" type="number" id="s-premium-cb" value="10" min="0" max="100" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-name">Gift threshold (₹)</div>
+          <div class="setting-desc">Order amount to trigger a free gift</div>
+        </div>
+        <input class="setting-input" type="number" id="s-gift-threshold" value="1000" min="0" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-name">Gift rewards enabled</div>
+          <div class="setting-desc">Send free gift on elite orders</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="s-gift-enabled" checked />
+          <span class="toggle-track"></span>
+          <span class="toggle-thumb"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-header">Delivery Rules</div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-name">Default delivery charge (₹)</div>
+          <div class="setting-desc">Standard charge when free delivery not applicable</div>
+        </div>
+        <input class="setting-input" type="number" id="s-delivery-charge" value="40" min="0" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-info">
+          <div class="setting-name">Global free delivery</div>
+          <div class="setting-desc">Override city settings — free everywhere</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="s-free-delivery" />
+          <span class="toggle-track"></span>
+          <span class="toggle-thumb"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-header">City Delivery Config</div>
+      <div id="city-list"></div>
+    </div>
+
+    <button class="save-settings-btn" onclick="saveSettings()">Save All Settings</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUCTS = [
+  { id:1, name:'Basmati Rice 5kg', price:349, mrp:420, discount:17, emoji:'🌾', cat:'Grains' },
+  { id:2, name:'Amul Full Cream Milk 1L', price:62, mrp:65, discount:5, emoji:'🥛', cat:'Dairy' },
+  { id:3, name:'Fortune Refined Oil 1L', price:145, mrp:170, discount:15, emoji:'🫙', cat:'Oils' },
+  { id:4, name:'Tomatoes 1kg', price:35, mrp:40, discount:12, emoji:'🍅', cat:'Vegetables' },
+  { id:5, name:'Potatoes 2kg', price:55, mrp:60, discount:8, emoji:'🥔', cat:'Vegetables' },
+  { id:6, name:'Toor Dal 1kg', price:155, mrp:180, discount:14, emoji:'🫘', cat:'Pulses' },
+  { id:7, name:'Aashirvaad Flour 5kg', price:280, mrp:320, discount:13, emoji:'🌾', cat:'Grains' },
+  { id:8, name:'Paneer 200g', price:85, mrp:90, discount:6, emoji:'🧀', cat:'Dairy' },
+  { id:9, name:'Onions 2kg', price:48, mrp:55, discount:13, emoji:'🧅', cat:'Vegetables' },
+  { id:10, name:'Moong Dal 500g', price:72, mrp:85, discount:15, emoji:'🫘', cat:'Pulses' },
+  { id:11, name:'Ghee 500ml', price:385, mrp:420, discount:8, emoji:'🧈', cat:'Dairy' },
+  { id:12, name:'Sunflower Seeds 250g', price:95, mrp:110, discount:14, emoji:'🌻', cat:'Seeds' },
+];
+
+const PROMOS = { 'SAVE10': { type:'pct', val:10, min:0, desc:'10% off' }, 'FLAT50': { type:'flat', val:50, min:200, desc:'₹50 off on orders ₹200+' } };
+const CITIES = [
+  { name:'Mumbai', free:true, threshold:100, charge:40 },
+  { name:'Delhi', free:true, threshold:100, charge:40 },
+  { name:'Bangalore', free:false, threshold:200, charge:50 },
+  { name:'Kota', free:true, threshold:100, charge:35 },
+  { name:'Jaipur', free:true, threshold:100, charge:35 },
+];
+
+let settings = { minOrder:100, baseCb:5, premiumThreshold:500, premiumCb:10, giftThreshold:1000, giftEnabled:true, deliveryCharge:40, globalFreeDelivery:false };
+let cart = {};
+let promoApplied = null;
+let orders = [];
+let walletBalance = 0;
+let activeCategory = 'All';
+
+function goScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    const tabs = ['home','orders','admin'];
+    t.classList.toggle('active', tabs[i] === name);
+  });
+  if (name === 'cart') renderCart();
+  if (name === 'orders') renderOrders();
+  if (name === 'admin') renderAdmin();
+}
+
+function getCategories() {
+  return ['All', ...new Set(PRODUCTS.map(p => p.cat))];
+}
+
+function renderHome() {
+  const cats = getCategories();
+  const catList = document.getElementById('cat-list');
+  catList.innerHTML = cats.map(c => `<button class="cat-chip ${c===activeCategory?'active':''}" onclick="filterCat('${c}')">${c}</button>`).join('');
+  
+  const filtered = activeCategory === 'All' ? PRODUCTS : PRODUCTS.filter(p => p.cat === activeCategory);
+  document.getElementById('products-count').textContent = `(${filtered.length})`;
+  document.getElementById('product-grid').innerHTML = filtered.map(p => `
+    <div class="product-card">
+      <div class="product-img">${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-price-row">
+          <span class="product-price">₹${p.price}</span>
+          <span class="product-mrp">₹${p.mrp}</span>
+          <span class="product-discount">${p.discount}% off</span>
+        </div>
+        <button class="add-btn ${cart[p.id]?'added':''}" onclick="addToCart(${p.id})">${cart[p.id]?'✓ Added ('+cart[p.id]+')':'Add to Cart'}</button>
+      </div>
+    </div>
+  `).join('');
+
+  updateTierDisplay();
+  document.getElementById('hero-min').textContent = settings.minOrder;
+}
+
+function filterCat(cat) {
+  activeCategory = cat;
+  renderHome();
+}
+
+function updateTierDisplay() {
+  document.getElementById('t1-amount').textContent = settings.minOrder;
+  document.getElementById('t2-amount').textContent = settings.premiumThreshold;
+  document.getElementById('t3-amount').textContent = settings.giftThreshold;
+  document.getElementById('t1-perk').textContent = settings.baseCb + '% cashback';
+  document.getElementById('t2-perk').textContent = settings.premiumCb + '% cashback';
+}
+
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  updateCartBadge();
+  renderHome();
+  showToast('Added to cart!');
+}
+
+function updateCartBadge() {
+  const count = Object.values(cart).reduce((a,b) => a+b, 0);
+  document.getElementById('cart-count').textContent = count;
+}
+
+function calcSubtotal() {
+  return Object.entries(cart).reduce((sum, [id, qty]) => {
+    const p = PRODUCTS.find(p => p.id == id);
+    return sum + (p ? p.price * qty : 0);
+  }, 0);
+}
+
+function calcRewards(subtotal) {
+  const s = settings;
+  if (subtotal < s.minOrder) {
+    return { cashback:0, isFreeDelivery: s.globalFreeDelivery, deliveryCharge: s.globalFreeDelivery?0:s.deliveryCharge, tier:'none', nextTier: s.minOrder - subtotal, gift:false };
+  }
+  let tier, cashback;
+  if (subtotal >= s.giftThreshold) { tier = 'elite'; cashback = subtotal * s.premiumCb / 100; }
+  else if (subtotal >= s.premiumThreshold) { tier = 'premium'; cashback = subtotal * s.premiumCb / 100; }
+  else { tier = 'base'; cashback = subtotal * s.baseCb / 100; }
+  
+  const isFreeDelivery = s.globalFreeDelivery || subtotal >= s.minOrder;
+  const nextTier = tier === 'base' ? s.premiumThreshold - subtotal : tier === 'premium' ? s.giftThreshold - subtotal : 0;
+  const gift = tier === 'elite' && s.giftEnabled;
+  return { cashback: Math.round(cashback*100)/100, isFreeDelivery, deliveryCharge: isFreeDelivery?0:s.deliveryCharge, tier, nextTier: Math.max(0,nextTier), gift };
+}
+
+function renderCart() {
+  const items = Object.entries(cart);
+  const empty = document.getElementById('cart-empty');
+  const details = document.getElementById('cart-details');
+  const cartItems = document.getElementById('cart-items');
+  
+  if (items.length === 0) {
+    empty.style.display = 'block';
+    details.style.display = 'none';
+    cartItems.innerHTML = '';
+    return;
+  }
+  empty.style.display = 'none';
+  details.style.display = 'block';
+  
+  cartItems.innerHTML = items.map(([id, qty]) => {
+    const p = PRODUCTS.find(p => p.id == id);
+    return `<div class="cart-item">
+      <div class="cart-item-emoji">${p.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${p.name}</div>
+        <div class="cart-item-price">₹${p.price} × ${qty} = <strong>₹${p.price*qty}</strong></div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(${id},-1)">−</button>
+        <span class="qty-num">${qty}</span>
+        <button class="qty-btn" onclick="changeQty(${id},1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+  
+  const subtotal = calcSubtotal();
+  const rewards = calcRewards(subtotal);
+  let promoDiscount = 0;
+  if (promoApplied) {
+    const pr = PROMOS[promoApplied];
+    if (subtotal >= pr.min) {
+      promoDiscount = pr.type === 'pct' ? Math.round(subtotal * pr.val / 100) : pr.val;
+    }
+  }
+  const total = subtotal + rewards.deliveryCharge - promoDiscount;
+  
+  document.getElementById('sum-subtotal').textContent = '₹' + subtotal;
+  document.getElementById('sum-delivery').textContent = rewards.isFreeDelivery ? 'FREE' : '₹' + rewards.deliveryCharge;
+  if (rewards.isFreeDelivery) {
+    document.getElementById('sum-delivery').style.color = 'var(--green)';
+  } else {
+    document.getElementById('sum-delivery').style.color = 'var(--color-text-primary)';
+  }
+  
+  const cashbackRow = document.getElementById('sum-cashback-row');
+  if (rewards.cashback > 0) {
+    cashbackRow.style.display = 'flex';
+    document.getElementById('sum-cashback').textContent = '+₹' + rewards.cashback.toFixed(2);
+  } else {
+    cashbackRow.style.display = 'none';
+  }
+  
+  const promoRow = document.getElementById('sum-promo-row');
+  if (promoDiscount > 0) {
+    promoRow.style.display = 'flex';
+    document.getElementById('sum-promo').textContent = '-₹' + promoDiscount;
+  } else {
+    promoRow.style.display = 'none';
+  }
+  
+  document.getElementById('sum-total').textContent = '₹' + total;
+  
+  const cashbackAlert = document.getElementById('cashback-alert');
+  const giftAlert = document.getElementById('gift-alert');
+  
+  if (rewards.cashback > 0) {
+    cashbackAlert.style.display = 'block';
+    cashbackAlert.textContent = `🎉 You'll earn ₹${rewards.cashback.toFixed(2)} cashback in your wallet on this order!`;
+  } else {
+    cashbackAlert.style.display = 'none';
+  }
+  
+  if (rewards.gift) {
+    giftAlert.style.display = 'block';
+    giftAlert.textContent = '🎁 You\'ve unlocked a FREE gift with this order!';
+  } else {
+    giftAlert.style.display = 'none';
+  }
+  
+  const nextTierSec = document.getElementById('next-tier-section');
+  if (rewards.nextTier > 0 && rewards.tier !== 'elite') {
+    nextTierSec.style.display = 'block';
+    const toTier = rewards.tier === 'none' ? settings.minOrder : rewards.tier === 'base' ? settings.premiumThreshold : settings.giftThreshold;
+    const fromTier = rewards.tier === 'none' ? 0 : rewards.tier === 'base' ? settings.minOrder : settings.premiumThreshold;
+    const pct = Math.min(100, Math.round(((subtotal - fromTier) / (toTier - fromTier)) * 100));
+    const label = rewards.tier === 'none' ? `Add ₹${Math.ceil(rewards.nextTier)} more for cashback & free delivery` : rewards.tier === 'base' ? `Add ₹${Math.ceil(rewards.nextTier)} more for ${settings.premiumCb}% cashback` : `Add ₹${Math.ceil(rewards.nextTier)} more for FREE gift 🎁`;
+    document.getElementById('progress-label-text').textContent = label;
+    document.getElementById('progress-pct').textContent = pct + '%';
+    document.getElementById('progress-fill').style.width = pct + '%';
+  } else {
+    nextTierSec.style.display = 'none';
+  }
+}
+
+function changeQty(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  updateCartBadge();
+  renderCart();
+}
+
+function applyPromo() {
+  const code = document.getElementById('promo-input').value.trim().toUpperCase();
+  if (!PROMOS[code]) { showToast('Invalid promo code'); return; }
+  promoApplied = code;
+  showToast('Promo code applied: ' + PROMOS[code].desc + '!');
+  renderCart();
+}
+
+function placeOrder() {
+  const subtotal = calcSubtotal();
+  if (subtotal === 0) { showToast('Cart is empty'); return; }
+  const rewards = calcRewards(subtotal);
+  let promoDiscount = 0;
+  if (promoApplied) {
+    const pr = PROMOS[promoApplied];
+    if (subtotal >= pr.min) promoDiscount = pr.type === 'pct' ? Math.round(subtotal * pr.val / 100) : pr.val;
+  }
+  const total = subtotal + rewards.deliveryCharge - promoDiscount;
+  
+  const order = {
+    id: 'QC' + Date.now().toString().slice(-6),
+    date: new Date().toLocaleDateString('en-IN'),
+    items: Object.entries(cart).map(([id, qty]) => {
+      const p = PRODUCTS.find(p => p.id == id);
+      return p.name + ' ×' + qty;
+    }),
+    subtotal, total,
+    cashback: rewards.cashback,
+    freeDelivery: rewards.isFreeDelivery,
+    gift: rewards.gift,
+    status: 'placed',
+    tier: rewards.tier,
+  };
+  
+  orders.unshift(order);
+  walletBalance += rewards.cashback;
+  
+  cart = {};
+  promoApplied = null;
+  updateCartBadge();
+  
+  showToast('Order placed! +₹' + rewards.cashback.toFixed(2) + ' cashback added to wallet');
+  setTimeout(() => goScreen('orders'), 600);
+}
+
+function renderOrders() {
+  document.getElementById('wallet-display').textContent = '₹' + walletBalance.toFixed(2);
+  const list = document.getElementById('orders-list');
+  if (orders.length === 0) {
+    list.innerHTML = '<div class="cart-empty"><div style="font-size:36px;margin-bottom:12px;">📦</div><div>No orders yet</div></div>';
+    return;
+  }
+  list.innerHTML = orders.map(o => `
+    <div class="order-card">
+      <div class="order-header">
+        <div>
+          <div class="order-id">#${o.id}</div>
+          <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px;">${o.date}</div>
+        </div>
+        <span class="order-status status-${o.status}">${o.status}</span>
+      </div>
+      <div class="order-items">${o.items.slice(0,2).join(', ')}${o.items.length>2?' +'+( o.items.length-2)+' more':''}</div>
+      <div class="order-footer">
+        <span class="order-total">₹${o.total}</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          ${o.cashback > 0 ? `<span class="order-cashback">+₹${o.cashback.toFixed(2)} cashback</span>` : ''}
+          ${o.freeDelivery ? '<span style="font-size:11px;color:#1d4ed8;background:#eff6ff;padding:2px 8px;border-radius:12px;">Free delivery</span>' : ''}
+          ${o.gift ? '<span style="font-size:11px;color:var(--gold);background:var(--gold-light);padding:2px 8px;border-radius:12px;">Gift 🎁</span>' : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAdmin() {
+  document.getElementById('admin-orders').textContent = orders.length;
+  const totalCashback = orders.reduce((s,o) => s+o.cashback, 0);
+  const totalRevenue = orders.reduce((s,o) => s+o.total, 0);
+  document.getElementById('admin-cashback').textContent = '₹' + totalCashback.toFixed(2);
+  document.getElementById('admin-revenue').textContent = '₹' + totalRevenue.toFixed(2);
+  document.getElementById('admin-users').textContent = '1';
+  document.getElementById('admin-orders-rev').textContent = orders.length > 0 ? '₹' + (totalRevenue/orders.length).toFixed(0) + ' avg' : '';
+
+  document.getElementById('s-min-order').value = settings.minOrder;
+  document.getElementById('s-base-cb').value = settings.baseCb;
+  document.getElementById('s-premium-threshold').value = settings.premiumThreshold;
+  document.getElementById('s-premium-cb').value = settings.premiumCb;
+  document.getElementById('s-gift-threshold').value = settings.giftThreshold;
+  document.getElementById('s-gift-enabled').checked = settings.giftEnabled;
+  document.getElementById('s-delivery-charge').value = settings.deliveryCharge;
+  document.getElementById('s-free-delivery').checked = settings.globalFreeDelivery;
+  
+  document.getElementById('city-list').innerHTML = CITIES.map((c, i) => `
+    <div class="setting-row">
+      <div class="setting-info">
+        <div class="setting-name">${c.name}</div>
+        <div class="setting-desc">Charge: ₹${c.charge} · Free delivery: ${c.free ? 'Yes (₹'+c.threshold+'+)' : 'No'}</div>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="city-${i}" ${c.free?'checked':''} onchange="CITIES[${i}].free=this.checked" />
+        <span class="toggle-track"></span>
+        <span class="toggle-thumb"></span>
+      </label>
+    </div>
+  `).join('');
+}
+
+function saveSettings() {
+  settings.minOrder = Number(document.getElementById('s-min-order').value) || 100;
+  settings.baseCb = Number(document.getElementById('s-base-cb').value) || 5;
+  settings.premiumThreshold = Number(document.getElementById('s-premium-threshold').value) || 500;
+  settings.premiumCb = Number(document.getElementById('s-premium-cb').value) || 10;
+  settings.giftThreshold = Number(document.getElementById('s-gift-threshold').value) || 1000;
+  settings.giftEnabled = document.getElementById('s-gift-enabled').checked;
+  settings.deliveryCharge = Number(document.getElementById('s-delivery-charge').value) || 40;
+  settings.globalFreeDelivery = document.getElementById('s-free-delivery').checked;
+  
+  updateTierDisplay();
+  renderHome();
+  showToast('Settings saved! Reward rules updated.');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init
+renderHome();
+</script>
